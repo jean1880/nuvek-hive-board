@@ -26,7 +26,7 @@ pub async fn top_identity(
     conn: &mut sqlx::PgConnection,
 ) -> Result<Option<IdentityQuality>, sqlx::Error> {
     let sql = format!("SELECT * FROM ({LEADERBOARD_SQL}) r ORDER BY rank LIMIT 1");
-    sqlx::query_as::<_, IdentityQuality>(&sql)
+    sqlx::query_as::<_, IdentityQuality>(sqlx::AssertSqlSafe(sql))
         .fetch_optional(conn)
         .await
 }
@@ -41,7 +41,7 @@ pub async fn leaderboard(
     ApiQuery(q): ApiQuery<LimitQuery>,
 ) -> ApiResult<Json<Vec<IdentityQuality>>> {
     let sql = format!("SELECT * FROM ({LEADERBOARD_SQL}) r ORDER BY rank LIMIT $1");
-    let rows = sqlx::query_as::<_, IdentityQuality>(&sql)
+    let rows = sqlx::query_as::<_, IdentityQuality>(sqlx::AssertSqlSafe(sql))
         .bind(clamp_limit(q.limit, 100, 100))
         .fetch_all(&st.pool)
         .await?;
@@ -203,7 +203,7 @@ pub async fn route_hint(
               WHERE x.task_kind = $1 AND x.identity_id IS NOT NULL AND xt.kind <> 'conversation')) r \
          ORDER BY rank LIMIT 10"
     );
-    let candidates = sqlx::query_as::<_, IdentityQuality>(&sql)
+    let candidates = sqlx::query_as::<_, IdentityQuality>(sqlx::AssertSqlSafe(sql))
         .bind(&task_kind)
         .fetch_all(&st.pool)
         .await?;

@@ -71,7 +71,7 @@ pub async fn list(
            AND ($5::bigint IS NOT NULL OR t.kind <> 'conversation') \
          ORDER BY f.id ASC LIMIT $8"
     );
-    let rows = sqlx::query_as::<_, Finding>(&sql)
+    let rows = sqlx::query_as::<_, Finding>(sqlx::AssertSqlSafe(sql))
         .bind(q.status)
         .bind(q.severity)
         .bind(q.kind)
@@ -89,7 +89,7 @@ async fn fetch_finding(conn: &mut sqlx::PgConnection, id: i64) -> ApiResult<Find
     let sql = format!(
         "SELECT {FINDING_COLS} FROM findings f JOIN topics t ON t.id = f.topic_id WHERE f.id = $1"
     );
-    sqlx::query_as::<_, Finding>(&sql)
+    sqlx::query_as::<_, Finding>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(conn)
         .await?

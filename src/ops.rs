@@ -102,7 +102,7 @@ fn label_value(s: &str) -> String {
 
 async fn grouped(
     conn: &mut sqlx::PgConnection,
-    sql: &str,
+    sql: &'static str,
 ) -> Result<Vec<(String, i64)>, sqlx::Error> {
     sqlx::query_as(sql).fetch_all(conn).await
 }

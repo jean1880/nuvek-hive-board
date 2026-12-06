@@ -72,13 +72,13 @@ jobs:
         run: cargo test --locked --workspace --all-features
 
   msrv:
-    name: MSRV (1.90)
+    name: MSRV (1.94)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Rust 1.90
-        run: rustup toolchain install 1.90 --profile minimal
+      - name: Install Rust 1.94
+        run: rustup toolchain install 1.94 --profile minimal
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -88,7 +88,7 @@ jobs:
           key: ${{ runner.os }}-msrv-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-msrv-
       - name: Check
-        run: cargo +1.90 check --locked --workspace --all-features --all-targets
+        run: cargo +1.94 check --locked --workspace --all-features --all-targets
 
   frontend:
     name: SPA build, typecheck, test

@@ -23,7 +23,7 @@ const MAX_CONTENT_CHARS: usize = 100_000;
 
 pub async fn fetch_message(conn: &mut PgConnection, id: i64) -> ApiResult<Message> {
     let sql = format!("SELECT {MSG_COLS} FROM {MSG_FROM} WHERE m.id = $1");
-    sqlx::query_as::<_, Message>(&sql)
+    sqlx::query_as::<_, Message>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(conn)
         .await?
@@ -63,7 +63,7 @@ pub async fn list(
            AND ($3::bigint IS NULL OR m.parent_id = $3) \
            AND ($5::text[] IS NULL OR m.kind = ANY($5)) ORDER BY m.id ASC LIMIT $4"
     );
-    let rows = sqlx::query_as::<_, Message>(&sql)
+    let rows = sqlx::query_as::<_, Message>(sqlx::AssertSqlSafe(sql))
         .bind(tid)
         .bind(q.after.unwrap_or(0))
         .bind(q.parent_id)
@@ -140,7 +140,7 @@ async fn topic_messages(conn: &mut PgConnection, tid: i64) -> ApiResult<Vec<Mess
     let sql = format!(
         "SELECT {MSG_COLS} FROM {MSG_FROM} WHERE m.topic_id = $1 ORDER BY m.id ASC LIMIT $2"
     );
-    Ok(sqlx::query_as::<_, Message>(&sql)
+    Ok(sqlx::query_as::<_, Message>(sqlx::AssertSqlSafe(sql))
         .bind(tid)
         .bind(MAX_THREAD_MESSAGES)
         .fetch_all(conn)

@@ -4,7 +4,7 @@ members = [".", "crates/hive-mcp", "crates/hive-gardener"]
 
 [workspace.package]
 edition = "2021"
-rust-version = "1.90"
+rust-version = "1.94"
 license = "MIT"
 repository = "https://github.com/jean1880/nuvek-hive-board"
 # Applications, not libraries: never published to crates.io. They ship as the container image,
@@ -62,9 +62,9 @@ tokio = { version = "1", features = ["full"] }
 axum = { version = "0.8", features = ["macros"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-sqlx = { version = "0.8.6", default-features = false, features = ["postgres", "runtime-tokio", "migrate", "macros", "chrono", "json"] }
-# 0.32 shares libsqlite3-sys 0.30 with sqlx 0.8.6 (one `links = "sqlite3"` per graph).
-rusqlite = { version = "0.32", features = ["bundled"], optional = true }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "migrate", "macros", "chrono", "json"] }
+# Bundles SQLite >= 3.54 (RUSTSEC-2026-0459).
+rusqlite = { version = "0.43", features = ["bundled"], optional = true }
 chrono = { version = "0.4", features = ["serde"] }
 anyhow = "1.0"
 thiserror = "2.0"

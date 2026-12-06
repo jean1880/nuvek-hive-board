@@ -45,7 +45,7 @@ pub async fn list_proposals(
          ORDER BY id DESC LIMIT 500"
     );
     Ok(Json(
-        sqlx::query_as::<_, Proposal>(&sql)
+        sqlx::query_as::<_, Proposal>(sqlx::AssertSqlSafe(sql))
             .bind(q.status)
             .fetch_all(&st.pool)
             .await?,
@@ -86,7 +86,7 @@ pub async fn create_proposal(
          VALUES ($1,$2,$3,$4,$5,$6) RETURNING {PROPOSAL_COLS}"
     );
     // A known fingerprint surfaces as 409 through the unique-violation mapping.
-    let row = sqlx::query_as::<_, Proposal>(&sql)
+    let row = sqlx::query_as::<_, Proposal>(sqlx::AssertSqlSafe(sql))
         .bind(&p.kind)
         .bind(&title)
         .bind(&body)
@@ -132,7 +132,7 @@ pub async fn patch_proposal(
         "UPDATE proposals SET status = $2, decided_by = $3, decided_at = now() \
          WHERE id = $1 RETURNING {PROPOSAL_COLS}"
     );
-    let row = sqlx::query_as::<_, Proposal>(&sql)
+    let row = sqlx::query_as::<_, Proposal>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&p.status)
         .bind(&actor)
@@ -218,7 +218,7 @@ pub async fn create_run(
         .map(|s| truncate_chars(s.trim(), 80));
     red.log_only();
     let sql = format!("INSERT INTO gardener_runs (stage) VALUES ($1) RETURNING {RUN_COLS}");
-    let row = sqlx::query_as::<_, GardenerRun>(&sql)
+    let row = sqlx::query_as::<_, GardenerRun>(sqlx::AssertSqlSafe(sql))
         .bind(stage)
         .fetch_one(&st.pool)
         .await?;
@@ -260,7 +260,7 @@ pub async fn patch_run(
            finished_at = CASE WHEN $9 THEN coalesce(finished_at, now()) ELSE finished_at END \
          WHERE id = $1 RETURNING {RUN_COLS}"
     );
-    sqlx::query_as::<_, GardenerRun>(&sql)
+    sqlx::query_as::<_, GardenerRun>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(p.ok)
         .bind(stage)

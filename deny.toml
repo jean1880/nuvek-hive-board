@@ -12,12 +12,7 @@ all-features = true
 unmaintained = "all"
 yanked = "deny"
 ignore = [
-    # Unmaintained (not vulnerable) crates that reach the tree only through neo4rs 0.8, the Bolt
-    # client behind hive-gardener's graph stage and nuvek-neo4j. Drop these when neo4rs does.
-    { id = "RUSTSEC-2025-0012", reason = "backoff, via neo4rs 0.8; no maintained neo4rs release drops it" },
-    { id = "RUSTSEC-2024-0384", reason = "instant, via neo4rs 0.8 (backoff); same" },
-    { id = "RUSTSEC-2024-0436", reason = "paste, a proc-macro of neo4rs 0.8; compile time only" },
-    { id = "RUSTSEC-2025-0134", reason = "rustls-pemfile, via neo4rs 0.8; a thin wrapper over rustls-pki-types" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained, not vulnerable; no maintained release exists. Reached directly by the workspace crates (timestamps, serde) and through sqlx-core and sqlx-postgres. Revisit when sqlx or the workspace moves to another time crate." },
 ]
 
 [licenses]
