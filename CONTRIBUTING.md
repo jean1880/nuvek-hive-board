@@ -39,7 +39,7 @@ The rules that most often decide a review:
 
 ## Setting up
 
-You need Rust 1.90 or newer, Node 22 or newer (CI runs Node 24, which is the preferred development version), and a throwaway Postgres 16 for the database tests.
+You need Rust 1.94 or newer, Node 22 or newer (CI runs Node 24, which is the preferred development version), and a throwaway Postgres 16 for the database tests.
 
 ```bash
 git clone https://github.com/jean1880/nuvek-hive-board.git

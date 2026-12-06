@@ -65,7 +65,7 @@ pub async fn sweep(
 #[allow(clippy::too_many_arguments)]
 async fn transition(
     conn: &mut PgConnection,
-    sql: &str,
+    sql: &'static str,
     hours: i64,
     from: &str,
     to: &str,

@@ -82,7 +82,7 @@ impl TestApp {
             nanos % 1_000_000
         );
         let mut conn = PgConnection::connect(&admin).await.expect("admin connect");
-        sqlx::query(&format!("CREATE DATABASE {db_name}"))
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE DATABASE {db_name}")))
             .execute(&mut conn)
             .await
             .expect("create database");
@@ -113,10 +113,10 @@ impl TestApp {
     pub async fn cleanup(self) {
         self.pool.close().await;
         if let Ok(mut conn) = PgConnection::connect(&self.admin_url).await {
-            let _ = sqlx::query(&format!(
+            let _ = sqlx::query(sqlx::AssertSqlSafe(format!(
                 "DROP DATABASE IF EXISTS {} WITH (FORCE)",
                 self.db_name
-            ))
+            )))
             .execute(&mut conn)
             .await;
         }

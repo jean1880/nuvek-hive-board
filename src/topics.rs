@@ -60,7 +60,7 @@ pub async fn list(
            AND ($2::text IS NULL OR t.kind = $2) \
          ORDER BY t.last_activity_at DESC, t.id DESC"
     );
-    let rows = sqlx::query_as::<_, Topic>(&sql)
+    let rows = sqlx::query_as::<_, Topic>(sqlx::AssertSqlSafe(sql))
         .bind(status)
         .bind(q.kind)
         .fetch_all(&st.pool)

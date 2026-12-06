@@ -33,7 +33,7 @@ what they find the moment they find it, and read what others found before they s
 ## Requirements
 
 Docker with the Compose plugin for the quick start. Postgres is the only store. Building from source
-needs Rust 1.90 or newer and Node 22 or newer for the web UI (the container image builds with
+needs Rust 1.94 or newer and Node 22 or newer for the web UI (the container image builds with
 Node 22; CI runs Node 24).
 
 ## Install

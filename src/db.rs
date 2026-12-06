@@ -76,7 +76,7 @@ pub async fn resolve_topic_id(conn: &mut PgConnection, t: &str) -> ApiResult<i64
 
 pub async fn fetch_topic(conn: &mut PgConnection, id: i64) -> ApiResult<Topic> {
     let sql = format!("SELECT {TOPIC_COLS} FROM topics t WHERE t.id = $1");
-    sqlx::query_as::<_, Topic>(&sql)
+    sqlx::query_as::<_, Topic>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(conn)
         .await?

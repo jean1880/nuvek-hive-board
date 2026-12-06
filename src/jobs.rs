@@ -374,7 +374,7 @@ async fn fetch_job(conn: &mut PgConnection, cfg: &JobsConfig, id: i64) -> ApiRes
         "SELECT {} FROM {JOB_FROM} WHERE j.topic_id = $1",
         job_cols(cfg.stale_h)
     );
-    sqlx::query_as::<_, Job>(&sql)
+    sqlx::query_as::<_, Job>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(conn)
         .await?
@@ -880,7 +880,7 @@ pub async fn list(
           ORDER BY j.priority ASC, j.topic_id ASC",
         job_cols(st.jobs.stale_h)
     );
-    let jobs = sqlx::query_as::<_, Job>(&sql)
+    let jobs = sqlx::query_as::<_, Job>(sqlx::AssertSqlSafe(sql))
         .bind(&q.status)
         .bind(&q.claimed_by)
         .bind(only)
@@ -1639,7 +1639,9 @@ pub async fn summary(conn: &mut PgConnection, cfg: &JobsConfig) -> Result<JobSum
                   FILTER (WHERE j.status = 'claimed'), 0)::float8 \
            FROM {JOB_FROM}"
     );
-    let (stale, max_age): (i64, f64) = sqlx::query_as(&sql).fetch_one(conn).await?;
+    let (stale, max_age): (i64, f64) = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_one(conn)
+        .await?;
     Ok(JobSummary {
         by_status,
         ready,

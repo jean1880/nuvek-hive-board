@@ -50,7 +50,7 @@ pub async fn distill_input(
            AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.message_id = m.id) \
          ORDER BY m.id ASC LIMIT 500"
     );
-    let messages = sqlx::query_as::<_, Message>(&sql)
+    let messages = sqlx::query_as::<_, Message>(sqlx::AssertSqlSafe(sql))
         .bind(tid)
         .bind(after)
         .fetch_all(&mut *conn)
@@ -190,7 +190,7 @@ pub async fn write_digest(
             "SELECT {MSG_COLS} FROM {MSG_FROM} WHERE m.topic_id = $1 AND m.id <= $2 \
              ORDER BY m.id ASC LIMIT 2000"
         );
-        let msgs = sqlx::query_as::<_, Message>(&sql)
+        let msgs = sqlx::query_as::<_, Message>(sqlx::AssertSqlSafe(sql))
             .bind(tid)
             .bind(through)
             .fetch_all(&mut *tx)
@@ -274,7 +274,7 @@ pub async fn write_digest(
         let sql = format!(
             "SELECT {DIGEST_COLS} FROM digests d JOIN topics t ON t.id = d.topic_id WHERE d.id = $1"
         );
-        let digest = sqlx::query_as::<_, Digest>(&sql)
+        let digest = sqlx::query_as::<_, Digest>(sqlx::AssertSqlSafe(sql))
             .bind(did)
             .fetch_one(&mut *tx)
             .await?;
@@ -303,7 +303,7 @@ pub async fn list(
         "SELECT {DIGEST_SUMMARY_COLS} FROM digests d JOIN topics t ON t.id = d.topic_id \
          WHERE ($1::bigint IS NULL OR d.topic_id = $1) ORDER BY d.created_at DESC, d.id DESC LIMIT $2"
     );
-    let rows = sqlx::query_as::<_, DigestSummary>(&sql)
+    let rows = sqlx::query_as::<_, DigestSummary>(sqlx::AssertSqlSafe(sql))
         .bind(tid)
         .bind(clamp_limit(q.limit, 50, 500))
         .fetch_all(&mut *conn)
@@ -315,7 +315,7 @@ pub async fn get(State(st): State<AppState>, ApiPath(id): ApiPath<i64>) -> ApiRe
     let sql = format!(
         "SELECT {DIGEST_COLS} FROM digests d JOIN topics t ON t.id = d.topic_id WHERE d.id = $1"
     );
-    sqlx::query_as::<_, Digest>(&sql)
+    sqlx::query_as::<_, Digest>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&st.pool)
         .await?

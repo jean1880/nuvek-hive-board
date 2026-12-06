@@ -105,7 +105,7 @@ pub async fn search(
               AND ($5 OR $2::bigint IS NOT NULL OR t.kind <> 'conversation') \
          ) hits ORDER BY score DESC, created_at DESC LIMIT $4"
     );
-    let results = sqlx::query_as::<_, SearchHit>(&sql)
+    let results = sqlx::query_as::<_, SearchHit>(sqlx::AssertSqlSafe(sql))
         .bind(&query)
         .bind(tid)
         .bind(&author)
@@ -183,7 +183,7 @@ pub async fn brief(
          ORDER BY CASE f.severity WHEN 'BLOCKER' THEN 0 WHEN 'SHOULD' THEN 1 ELSE 2 END, \
                   f.reinforce_count DESC, f.updated_at DESC LIMIT $3"
     );
-    let findings = sqlx::query_as::<_, Finding>(&fsql)
+    let findings = sqlx::query_as::<_, Finding>(sqlx::AssertSqlSafe(fsql))
         .bind(&subjects)
         .bind(&fts)
         .bind(limit)
@@ -212,7 +212,7 @@ pub async fn brief(
                   ELSE ts_rank_cd(t.search, websearch_to_tsquery('english', $1)) END DESC, \
                   t.last_activity_at DESC LIMIT $2"
     );
-    let related_topics = sqlx::query_as::<_, Topic>(&tsql)
+    let related_topics = sqlx::query_as::<_, Topic>(sqlx::AssertSqlSafe(tsql))
         .bind(&fts)
         .bind(limit)
         .fetch_all(&mut *conn)
