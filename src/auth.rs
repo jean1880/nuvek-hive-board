@@ -26,7 +26,7 @@ pub fn token_matches(auth: &AuthConfig, presented: &str) -> bool {
     let mut ok = subtle::Choice::from(0u8);
     for t in [&auth.token, &auth.token_next].into_iter().flatten() {
         let d = Sha256::digest(t.as_bytes());
-        ok |= p.as_slice().ct_eq(d.as_slice());
+        ok |= p[..].ct_eq(&d[..]);
     }
     bool::from(ok)
 }
