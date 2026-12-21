@@ -4,7 +4,7 @@
 # The image holds only the board; hive-mcp and hive-gardener ship as release binaries.
 
 # --- 1. Build the Vue SPA (pulls @nuvek/ui from its public git tag) ---
-FROM node:22-trixie-slim AS frontend
+FROM node:26-trixie-slim AS frontend
 WORKDIR /app/frontend
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
   && rm -rf /var/lib/apt/lists/*
