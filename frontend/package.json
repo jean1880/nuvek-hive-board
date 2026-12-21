@@ -9,7 +9,7 @@
     "test": "node --test src/lib/markdown.test.ts src/lib/needs.test.ts"
   },
   "dependencies": {
-    "@nuvek/ui": "github:jean1880/nuvek-ui#v1.0.0",
+    "@nuvek/ui": "github:jean1880/nuvek-ui#v1.4.0",
     "lucide-vue-next": "^0.475.0",
     "marked": "^15.0.7",
     "reka-ui": "^2.10.5",
